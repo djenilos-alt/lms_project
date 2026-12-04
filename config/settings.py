@@ -35,9 +35,12 @@ STRIPE_CANCEL_URL = os.getenv(
     "http://127.0.0.1:8000/api/users/payments/cancel/",
 )
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DJANGO_DEBUG", "False") == "True"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.getenv(
+    "DJANGO_ALLOWED_HOSTS",
+    "localhost,127.0.0.1,0.0.0.0",
+).split(",")
 
 
 # Application definition
@@ -92,9 +95,13 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.getenv("POSTGRES_DB", "lms_db"),
+        "USER": os.getenv("POSTGRES_USER", "lms_user"),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
+        "HOST": os.getenv("DB_HOST", "localhost"),
+        "PORT": os.getenv("DB_PORT", "5432"),
     }
 }
 
@@ -132,12 +139,12 @@ USE_TZ = True
 # Celery
 CELERY_BROKER_URL = os.getenv(
     "CELERY_BROKER_URL",
-    "redis://127.0.0.1:6379/0",
+    "redis://redis:6379/0",
 )
 
 CELERY_RESULT_BACKEND = os.getenv(
     "CELERY_RESULT_BACKEND",
-    "redis://127.0.0.1:6379/1",
+    "redis://redis:6379/1",
 )
 
 CELERY_TIMEZONE = TIME_ZONE
