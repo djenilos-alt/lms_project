@@ -30,5 +30,12 @@ build-backend = "poetry.core.masonry.api"
 
 [dependency-groups]
 dev = [
-    "coverage (>=7.17.5,<8.0.0)"
+    "coverage (>=7.17.5,<8.0.0)",
+    "ruff (>=0.17.7,<0.18.0)"
 ]
+[tool.ruff]
+line-length = 88
+exclude = ["*/migrations/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

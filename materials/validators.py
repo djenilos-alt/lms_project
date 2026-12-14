@@ -9,9 +9,6 @@ def validate_youtube_url(value):
     hostname = parsed_url.hostname
 
     if not hostname or not (
-        hostname == "youtube.com"
-        or hostname.endswith(".youtube.com")
+        hostname == "youtube.com" or hostname.endswith(".youtube.com")
     ):
-        raise ValidationError(
-            "Разрешены только ссылки на YouTube (youtube.com)."
-        )
+        raise ValidationError("Разрешены только ссылки на YouTube (youtube.com).")

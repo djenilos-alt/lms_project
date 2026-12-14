@@ -1,14 +1,14 @@
 from django.urls import path
 
 from .views import (
-    UserListAPIView,
-    UserCreateAPIView,
-    UserRetrieveUpdateDestroyAPIView,
-    PaymentListAPIView,
+    PaymentCancelAPIView,
     PaymentCreateAPIView,
+    PaymentListAPIView,
     PaymentStatusAPIView,
     PaymentSuccessAPIView,
-    PaymentCancelAPIView,
+    UserCreateAPIView,
+    UserListAPIView,
+    UserRetrieveUpdateDestroyAPIView,
 )
 
 urlpatterns = [
@@ -18,7 +18,7 @@ urlpatterns = [
     path(
         "payments/create/",
         PaymentCreateAPIView.as_view(),
-         name="payment-create",
+        name="payment-create",
     ),
     path(
         "payments/success/",

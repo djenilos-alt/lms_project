@@ -1,31 +1,29 @@
 import stripe
-
 from django.conf import settings
 from django.shortcuts import get_object_or_404
-
-from rest_framework import generics, filters, status
+from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import extend_schema
+from rest_framework import filters, generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema
-
 from materials.models import Course
 
-from .models import User, Payment
+from .models import Payment, User
 from .permissions import IsOwnerOrReadOnly
 from .serializers import (
-    UserSerializer,
-    UserCreateSerializer,
-    PaymentSerializer,
-    PaymentCreateSerializer,
+    PaymentCancelResponseSerializer,
     PaymentCreateResponseSerializer,
+    PaymentCreateSerializer,
+    PaymentSerializer,
     PaymentStatusResponseSerializer,
     PaymentSuccessResponseSerializer,
-    PaymentCancelResponseSerializer,
+    UserCreateSerializer,
+    UserSerializer,
 )
 from .services import create_stripe_checkout
+
 
 class UserListAPIView(generics.ListAPIView):
     queryset = User.objects.all()
@@ -39,9 +37,7 @@ class UserCreateAPIView(generics.CreateAPIView):
     permission_classes = [AllowAny]
 
 
-class UserRetrieveUpdateDestroyAPIView(
-    generics.RetrieveUpdateDestroyAPIView
-):
+class UserRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
@@ -68,6 +64,8 @@ class PaymentListAPIView(generics.ListAPIView):
 
     ordering_fields = ["payment_date"]
     ordering = ["-payment_date"]
+
+
 class PaymentCreateAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -138,6 +136,7 @@ class PaymentCreateAPIView(APIView):
             status=status.HTTP_201_CREATED,
         )
 
+
 class PaymentStatusAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -169,9 +168,7 @@ class PaymentStatusAPIView(APIView):
         stripe.api_key = settings.STRIPE_SECRET_KEY
 
         try:
-            session = stripe.checkout.Session.retrieve(
-                payment.stripe_session_id
-            )
+            session = stripe.checkout.Session.retrieve(payment.stripe_session_id)
         except stripe.StripeError:
             return Response(
                 {"error": "Не удалось получить статус платежа из Stripe."},
@@ -194,6 +191,7 @@ class PaymentStatusAPIView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
 
 class PaymentSuccessAPIView(APIView):
     permission_classes = [AllowAny]
@@ -227,9 +225,7 @@ class PaymentSuccessAPIView(APIView):
                 status=status.HTTP_502_BAD_GATEWAY,
             )
 
-        payment = Payment.objects.filter(
-            stripe_session_id=session.id
-        ).first()
+        payment = Payment.objects.filter(stripe_session_id=session.id).first()
 
         if not payment:
             return Response(
