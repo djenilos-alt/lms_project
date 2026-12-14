@@ -131,5 +131,6 @@ jobs:
             git reset --hard origin/main
             COMPOSE_PARALLEL_LIMIT=1 docker compose build
             docker compose up -d
+            docker compose restart nginx
             docker compose ps
           '
