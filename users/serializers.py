@@ -1,13 +1,14 @@
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from .models import User, Payment
-from django.contrib.auth.password_validation import validate_password
+from .models import Payment, User
 
 
 class PaymentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Payment
         fields = "__all__"
+
 
 class UserCreateSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
@@ -65,6 +66,8 @@ class UserSerializer(serializers.ModelSerializer):
             data.pop("payments", None)
 
         return data
+
+
 class PaymentCreateSerializer(serializers.Serializer):
     course_id = serializers.IntegerField(
         help_text="ID курса, который пользователь хочет оплатить."
@@ -77,11 +80,13 @@ class PaymentCreateResponseSerializer(serializers.Serializer):
     payment_url = serializers.URLField()
     stripe_session_id = serializers.CharField()
 
+
 class PaymentStatusResponseSerializer(serializers.Serializer):
     payment_id = serializers.IntegerField()
     status = serializers.CharField()
     stripe_session_status = serializers.CharField()
     stripe_payment_status = serializers.CharField()
+
 
 class PaymentSuccessResponseSerializer(serializers.Serializer):
     message = serializers.CharField()

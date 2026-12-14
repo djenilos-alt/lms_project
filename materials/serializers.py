@@ -1,8 +1,8 @@
-from rest_framework import serializers
 from drf_spectacular.utils import extend_schema_field
-from .validators import validate_youtube_url
+from rest_framework import serializers
 
 from .models import Course, Lesson, Subscription
+from .validators import validate_youtube_url
 
 
 class LessonSerializer(serializers.ModelSerializer):
@@ -17,15 +17,15 @@ class LessonSerializer(serializers.ModelSerializer):
         fields = "__all__"
         read_only_fields = ("owner",)
 
+
 class SubscriptionRequestSerializer(serializers.Serializer):
     course_id = serializers.IntegerField(
         help_text="ID курса, на который нужно подписаться или отписаться."
     )
 
+
 class SubscriptionResponseSerializer(serializers.Serializer):
-    message = serializers.CharField(
-        help_text="Результат операции с подпиской."
-    )
+    message = serializers.CharField(help_text="Результат операции с подпиской.")
 
 
 class CourseSerializer(serializers.ModelSerializer):

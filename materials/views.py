@@ -1,31 +1,28 @@
-from rest_framework.viewsets import ModelViewSet
+from datetime import timedelta
+
+from django.utils import timezone
+from drf_spectacular.utils import extend_schema
+from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.generics import (
     ListCreateAPIView,
     RetrieveUpdateDestroyAPIView,
 )
-from datetime import timedelta
-
-from django.utils import timezone
-
-from .tasks import send_course_update_email
-
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework.viewsets import ModelViewSet
 
 from .models import Course, Lesson, Subscription
+from .paginators import MaterialsPagination
+from .permissions import IsModerator, IsModeratorOrOwner, IsOwner
 from .serializers import (
     CourseSerializer,
     LessonSerializer,
     SubscriptionRequestSerializer,
     SubscriptionResponseSerializer,
 )
-from .permissions import IsModerator, IsOwner, IsModeratorOrOwner
-from drf_spectacular.utils import extend_schema
-
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from .paginators import MaterialsPagination
+from .tasks import send_course_update_email
 
 
 def notify_course_subscribers_if_due(course, last_updated_at):
@@ -38,10 +35,9 @@ def notify_course_subscribers_if_due(course, last_updated_at):
         course.updated_at = now
         send_course_update_email.delay(course.pk)
     else:
-        Course.objects.filter(pk=course.pk).update(
-            updated_at=last_updated_at
-        )
+        Course.objects.filter(pk=course.pk).update(updated_at=last_updated_at)
         course.updated_at = last_updated_at
+
 
 class CourseViewSet(ModelViewSet):
     queryset = Course.objects.all()
@@ -70,9 +66,7 @@ class CourseViewSet(ModelViewSet):
 
     def perform_create(self, serializer):
         if IsModerator().has_permission(self.request, self):
-            raise PermissionDenied(
-                "Модератор не может создавать курсы."
-            )
+            raise PermissionDenied("Модератор не может создавать курсы.")
 
         serializer.save(owner=self.request.user)
 
@@ -86,6 +80,7 @@ class CourseViewSet(ModelViewSet):
             course,
             last_updated_at,
         )
+
     def notify_course_subscribers_if_due(course, last_updated_at):
         """Планирует уведомление, если прошло не менее 4 часов."""
 
@@ -96,9 +91,7 @@ class CourseViewSet(ModelViewSet):
             course.updated_at = now
             send_course_update_email.delay(course.pk)
         else:
-            Course.objects.filter(pk=course.pk).update(
-                updated_at=last_updated_at
-            )
+            Course.objects.filter(pk=course.pk).update(updated_at=last_updated_at)
             course.updated_at = last_updated_at
 
 
@@ -117,16 +110,12 @@ class LessonListCreateAPIView(ListCreateAPIView):
 
     def perform_create(self, serializer):
         if IsModerator().has_permission(self.request, self):
-            raise PermissionDenied(
-                "Модератор не может создавать уроки."
-            )
+            raise PermissionDenied("Модератор не может создавать уроки.")
 
         serializer.save(owner=self.request.user)
 
 
-class LessonRetrieveUpdateDestroyAPIView(
-    RetrieveUpdateDestroyAPIView
-):
+class LessonRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
     serializer_class = LessonSerializer
 
     def get_queryset(self):
@@ -155,14 +144,14 @@ class LessonRetrieveUpdateDestroyAPIView(
             last_updated_at,
         )
 
+
 class SubscriptionAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
         summary="Подписка на курс или отмена подписки",
         description=(
-                "Если подписки ещё нет — создаёт её. "
-                "Если подписка существует — удаляет её."
+            "Если подписки ещё нет — создаёт её. Если подписка существует — удаляет её."
         ),
         request=SubscriptionRequestSerializer,
         responses={
@@ -172,7 +161,6 @@ class SubscriptionAPIView(APIView):
             404: SubscriptionResponseSerializer,
         },
     )
-
     def post(self, request, *args, **kwargs):
         course_id = request.data.get("course_id")
 

@@ -86,9 +86,7 @@ class LessonTestCase(TestCase):
         self.assertEqual(Lesson.objects.count(), 3)
 
     def test_lesson_retrieve(self):
-        response = self.client.get(
-            f"/api/lessons/{self.lesson.id}/"
-        )
+        response = self.client.get(f"/api/lessons/{self.lesson.id}/")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["name"], "Тестовый урок")
@@ -108,19 +106,13 @@ class LessonTestCase(TestCase):
         self.assertEqual(response.data["name"], "Обновлённый урок")
 
     def test_lesson_delete(self):
-        response = self.client.delete(
-            f"/api/lessons/{self.lesson.id}/"
-        )
+        response = self.client.delete(f"/api/lessons/{self.lesson.id}/")
 
         self.assertEqual(response.status_code, 204)
-        self.assertFalse(
-            Lesson.objects.filter(id=self.lesson.id).exists()
-        )
+        self.assertFalse(Lesson.objects.filter(id=self.lesson.id).exists())
 
     def test_user_cannot_retrieve_other_lesson(self):
-        response = self.client.get(
-            f"/api/lessons/{self.other_lesson.id}/"
-        )
+        response = self.client.get(f"/api/lessons/{self.other_lesson.id}/")
 
         self.assertEqual(response.status_code, 404)
 
@@ -137,14 +129,10 @@ class LessonTestCase(TestCase):
         self.assertEqual(self.other_lesson.name, "Чужой урок")
 
     def test_user_cannot_delete_other_lesson(self):
-        response = self.client.delete(
-            f"/api/lessons/{self.other_lesson.id}/"
-        )
+        response = self.client.delete(f"/api/lessons/{self.other_lesson.id}/")
 
         self.assertEqual(response.status_code, 404)
-        self.assertTrue(
-            Lesson.objects.filter(id=self.other_lesson.id).exists()
-        )
+        self.assertTrue(Lesson.objects.filter(id=self.other_lesson.id).exists())
 
     def test_subscription_create(self):
         response = self.client.post(

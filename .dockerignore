@@ -1,0 +1,16 @@
+.venv/
+.idea/
+.git/
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+.env
+.env.*
+!.env.template
+
+.coverage
+coverage.txt
+celerybeat-schedule*
+media/
+staticfiles/

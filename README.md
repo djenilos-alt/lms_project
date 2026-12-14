@@ -1,60 +1,116 @@
 # LMS Project
 
-REST API для управления учебными курсами и уроками.
+REST API для управления учебными курсами, уроками и пользователями.
 
 ## Технологии
 
 - Python 3.13
-- Django
+- Django 6.1
 - Django REST Framework
+- PostgreSQL 18
+- Redis 7
+- Celery
+- Simple JWT
+- Stripe
+- drf-spectacular
 - Poetry
-- SQLite
+- Docker
+- Docker Compose
 
 ## Структура проекта
 
-- config — настройки Django-проекта.
-- materials — приложение курсов и уроков.
-- users — приложение пользователей.
+- `config` — настройки Django-проекта и конфигурация Celery.
+- `materials` — приложение курсов, уроков и платежей.
+- `users` — приложение пользователей и управления учетными записями.
 
-## Установка и запуск
+## Требования
 
-Установить зависимости:
+- Docker Desktop
+- Docker Compose
 
-    poetry install
+## Настройка окружения
 
-Применить миграции:
+Клонируйте репозиторий:
 
-    poetry run python manage.py migrate
+```bash
+git clone https://github.com/djenilos-alt/lms_project.git
+cd lms_project
 
-Запустить сервер:
+Создайте файл .env на основе шаблона.
 
-    poetry run python manage.py runserver
+Windows PowerShell:
+Copy-Item .env.template .env
 
-## API
 
-### Курсы
+Заполните .env необходимыми значениями: Django Secret Key, настройки PostgreSQL, параметры Stripe и остальные переменные окружения.
 
-- GET /api/courses/ — список курсов.
-- POST /api/courses/ — создание курса.
-- GET /api/courses/{id}/ — просмотр курса.
-- PUT /api/courses/{id}/ — полное обновление курса.
-- PATCH /api/courses/{id}/ — частичное обновление курса.
-- DELETE /api/courses/{id}/ — удаление курса.
+Не публикуйте файл .env и не добавляйте его в Git.
+Запуск проекта
+Соберите образы:
+docker compose build
 
-### Уроки
 
-- GET /api/lessons/ — список уроков.
-- POST /api/lessons/ — создание урока.
-- GET /api/lessons/{id}/ — просмотр урока.
-- PUT /api/lessons/{id}/ — полное обновление урока.
-- PATCH /api/lessons/{id}/ — частичное обновление урока.
-- DELETE /api/lessons/{id}/ — удаление урока.
+Запустите все сервисы:
+docker compose up -d
 
-### Пользователи
 
-- GET /api/users/{id}/ — просмотр профиля.
-- PATCH /api/users/{id}/ — обновление профиля.
+Docker Compose запускает следующие сервисы:
+- web — Django REST API;
+- db — PostgreSQL;
+- redis — Redis;
+- celery — Celery Worker;
+- celery-beat — Celery Beat.
+Миграции базы данных применяются автоматически при запуске сервиса web.
+Проверка работы
+Посмотреть состояние контейнеров:
+docker compose ps
 
-## Проверка
 
-API проверялось с помощью Postman.
+Проверить Django:
+docker compose exec web python manage.py check
+
+
+Документация API:
+- Swagger: http://localhost:8000/api/docs/
+- ReDoc: http://localhost:8000/api/redoc/
+- OpenAPI Schema: http://localhost:8000/api/schema/
+Тестирование
+docker compose exec web python manage.py test
+
+
+Полезные команды Docker Compose
+Просмотр логов всех сервисов:
+docker compose logs -f
+
+
+Просмотр логов Django:
+docker compose logs -f web
+
+
+Просмотр логов Celery Worker:
+docker compose logs -f celery
+
+
+Остановка сервисов:
+docker compose down
+
+
+Остановка сервисов с удалением томов базы данных и Redis:
+docker compose down -v
+
+
+Внимание: команда docker compose down -v удаляет данные PostgreSQL и Redis.
+API
+Основные группы API:
+- /api/courses/ — управление курсами;
+- /api/lessons/ — управление уроками;
+- /api/users/ — пользователи;
+- /api/token/ — получение JWT-токена;
+- /api/token/refresh/ — обновление JWT-токена.
+Полный список эндпоинтов и схем запросов доступен в Swagger и ReDoc.
+Переменные окружения
+Пример необходимых настроек находится в .env.template.
+Автор
+Евгения Лось
+
+Проект разработан в учебных целях.

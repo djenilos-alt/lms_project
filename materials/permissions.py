@@ -18,6 +18,7 @@ class IsOwner(BasePermission):
     def has_object_permission(self, request, view, obj):
         return obj.owner == request.user
 
+
 class IsModeratorOrOwner(BasePermission):
     """Разрешает доступ модератору или владельцу объекта."""
 
@@ -25,8 +26,6 @@ class IsModeratorOrOwner(BasePermission):
         return request.user and request.user.is_authenticated
 
     def has_object_permission(self, request, view, obj):
-        is_moderator = request.user.groups.filter(
-            name="Модераторы"
-        ).exists()
+        is_moderator = request.user.groups.filter(name="Модераторы").exists()
 
         return is_moderator or obj.owner == request.user

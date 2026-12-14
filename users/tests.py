@@ -2,14 +2,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import stripe
-
-from django.urls import reverse
-
 from rest_framework import status
-from rest_framework.test import APITestCase, APIClient
+from rest_framework.test import APITestCase
 
 from materials.models import Course
-from users.models import User, Payment
+from users.models import Payment, User
 
 
 class StripePaymentTests(APITestCase):
@@ -38,21 +35,14 @@ class StripePaymentTests(APITestCase):
         self.client.force_authenticate(user=self.user)
 
     def test_create_payment_success(self):
-        with patch(
-            "users.services.stripe.Product.create"
-        ) as mock_product, patch(
-            "users.services.stripe.Price.create"
-        ) as mock_price, patch(
-            "users.services.stripe.checkout.Session.create"
-        ) as mock_session:
+        with (
+            patch("users.services.stripe.Product.create") as mock_product,
+            patch("users.services.stripe.Price.create") as mock_price,
+            patch("users.services.stripe.checkout.Session.create") as mock_session,
+        ):
+            mock_product.return_value = SimpleNamespace(id="prod_test_123")
 
-            mock_product.return_value = SimpleNamespace(
-                id="prod_test_123"
-            )
-
-            mock_price.return_value = SimpleNamespace(
-                id="price_test_123"
-            )
+            mock_price.return_value = SimpleNamespace(id="price_test_123")
 
             mock_session.return_value = SimpleNamespace(
                 id="cs_test_123",
@@ -93,12 +83,9 @@ class StripePaymentTests(APITestCase):
             "https://checkout.stripe.com/test",
         )
 
-
     @patch("users.views.create_stripe_checkout")
     def test_create_payment_stripe_error(self, mock_checkout):
-        mock_checkout.side_effect = stripe.StripeError(
-            "Stripe unavailable"
-        )
+        mock_checkout.side_effect = stripe.StripeError("Stripe unavailable")
 
         response = self.client.post(
             "/api/users/payments/create/",
@@ -129,9 +116,7 @@ class StripePaymentTests(APITestCase):
             status.HTTP_400_BAD_REQUEST,
         )
 
-        self.assertFalse(
-            Payment.objects.filter(user=self.user).exists()
-        )
+        self.assertFalse(Payment.objects.filter(user=self.user).exists())
 
     @patch("users.views.stripe.checkout.Session.retrieve")
     def test_payment_status_paid(self, mock_retrieve):
@@ -149,9 +134,7 @@ class StripePaymentTests(APITestCase):
             payment_status="paid",
         )
 
-        response = self.client.get(
-            f"/api/users/payments/{payment.id}/status/"
-        )
+        response = self.client.get(f"/api/users/payments/{payment.id}/status/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -176,9 +159,7 @@ class StripePaymentTests(APITestCase):
             stripe_session_id="cs_test_other",
         )
 
-        response = self.client.get(
-            f"/api/users/payments/{payment.id}/status/"
-        )
+        response = self.client.get(f"/api/users/payments/{payment.id}/status/")
 
         self.assertEqual(
             response.status_code,
